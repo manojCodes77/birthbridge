@@ -1,35 +1,39 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import Button from '../ui/Button';
-import Input from '../ui/Input';
-import Card from '../ui/Card';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import Button from "../ui/Button";
+import Input from "../ui/Input";
+import Card from "../ui/Card";
 
 const Login: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'patient' | 'hospital_executive'>('patient');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"patient" | "hospital_executive">("patient");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       await login(email, password, role);
       // Redirect based on role
-      if (role === 'patient') {
-        navigate('/patient/dashboard');
+      if (role === "patient") {
+        navigate("/patient/dashboard");
       } else {
-        navigate('/hospital/dashboard');
+        navigate("/hospital/dashboard");
       }
-    } catch (err) {
-      setError('Login failed. Please check your credentials.');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Invalid credentials. Try demo123");
+      }
     } finally {
       setLoading(false);
     }
@@ -39,7 +43,9 @@ const Login: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
       <Card className="w-full max-w-md">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h1>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            Welcome Back
+          </h1>
           <p className="text-gray-600">Sign in to access your account</p>
         </div>
 
@@ -53,8 +59,8 @@ const Login: React.FC = () => {
                 <input
                   type="radio"
                   value="patient"
-                  checked={role === 'patient'}
-                  onChange={(e) => setRole(e.target.value as 'patient')}
+                  checked={role === "patient"}
+                  onChange={(e) => setRole(e.target.value as "patient")}
                   className="mr-2"
                 />
                 <span>Pregnant Lady</span>
@@ -63,8 +69,10 @@ const Login: React.FC = () => {
                 <input
                   type="radio"
                   value="hospital_executive"
-                  checked={role === 'hospital_executive'}
-                  onChange={(e) => setRole(e.target.value as 'hospital_executive')}
+                  checked={role === "hospital_executive"}
+                  onChange={(e) =>
+                    setRole(e.target.value as "hospital_executive")
+                  }
                   className="mr-2"
                 />
                 <span>Hospital Executive</span>
@@ -97,13 +105,13 @@ const Login: React.FC = () => {
           )}
 
           <Button type="submit" fullWidth disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? "Signing in..." : "Sign In"}
           </Button>
         </form>
 
         <div className="mt-4 text-center">
           <p className="text-gray-600">
-            Don't have an account?{' '}
+            Don't have an account?{" "}
             <a href="/signup" className="text-blue-600 hover:underline">
               Sign up
             </a>

@@ -1,40 +1,42 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import Button from '../ui/Button';
-import Input from '../ui/Input';
-import Card from '../ui/Card';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import Button from "../ui/Button";
+import Input from "../ui/Input";
+import Card from "../ui/Card";
 
 const Signup: React.FC = () => {
-  const [role, setRole] = useState<'patient' | 'hospital_executive'>('patient');
+  const [role, setRole] = useState<"patient" | "hospital_executive">("patient");
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    phone: '',
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    phone: "",
     // Patient specific fields
-    age: '',
-    bloodGroup: '',
-    pregnancyWeek: '',
-    dueDate: '',
-    medicalHistory: '',
-    allergies: '',
-    emergencyContactName: '',
-    emergencyContactPhone: '',
-    emergencyContactRelation: '',
-    street: '',
-    city: '',
-    state: '',
-    pincode: '',
+    age: "",
+    bloodGroup: "",
+    pregnancyWeek: "",
+    dueDate: "",
+    medicalHistory: "",
+    allergies: "",
+    emergencyContactName: "",
+    emergencyContactPhone: "",
+    emergencyContactRelation: "",
+    street: "",
+    city: "",
+    state: "",
+    pincode: "",
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  
+
   const { signup } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -43,10 +45,10 @@ const Signup: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       return;
     }
 
@@ -55,13 +57,17 @@ const Signup: React.FC = () => {
     try {
       await signup({ ...formData, role });
       // Redirect based on role
-      if (role === 'patient') {
-        navigate('/patient/dashboard');
+      if (role === "patient") {
+        navigate("/patient/dashboard");
       } else {
-        navigate('/hospital/dashboard');
+        navigate("/hospital/dashboard");
       }
-    } catch (err) {
-      setError('Signup failed. Please try again.');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Invalid credentials. Try demo123");
+      }
     } finally {
       setLoading(false);
     }
@@ -71,8 +77,12 @@ const Signup: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4 py-8">
       <Card className="w-full max-w-2xl">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Create Account</h1>
-          <p className="text-gray-600">Join our maternal and child healthcare platform</p>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            Create Account
+          </h1>
+          <p className="text-gray-600">
+            Join our maternal and child healthcare platform
+          </p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -85,8 +95,8 @@ const Signup: React.FC = () => {
                 <input
                   type="radio"
                   value="patient"
-                  checked={role === 'patient'}
-                  onChange={(e) => setRole(e.target.value as 'patient')}
+                  checked={role === "patient"}
+                  onChange={(e) => setRole(e.target.value as "patient")}
                   className="mr-2"
                 />
                 <span>Pregnant Lady</span>
@@ -95,8 +105,10 @@ const Signup: React.FC = () => {
                 <input
                   type="radio"
                   value="hospital_executive"
-                  checked={role === 'hospital_executive'}
-                  onChange={(e) => setRole(e.target.value as 'hospital_executive')}
+                  checked={role === "hospital_executive"}
+                  onChange={(e) =>
+                    setRole(e.target.value as "hospital_executive")
+                  }
                   className="mr-2"
                 />
                 <span>Hospital Executive</span>
@@ -155,7 +167,7 @@ const Signup: React.FC = () => {
               required
             />
 
-            {role === 'patient' && (
+            {role === "patient" && (
               <>
                 <Input
                   label="Age"
@@ -199,7 +211,7 @@ const Signup: React.FC = () => {
             )}
           </div>
 
-          {role === 'patient' && (
+          {role === "patient" && (
             <>
               <div className="mt-4">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -229,7 +241,9 @@ const Signup: React.FC = () => {
                 />
               </div>
 
-              <h3 className="text-lg font-semibold mt-6 mb-4">Emergency Contact</h3>
+              <h3 className="text-lg font-semibold mt-6 mb-4">
+                Emergency Contact
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Input
                   label="Name"
@@ -315,13 +329,13 @@ const Signup: React.FC = () => {
           )}
 
           <Button type="submit" fullWidth className="mt-6" disabled={loading}>
-            {loading ? 'Creating account...' : 'Create Account'}
+            {loading ? "Creating account..." : "Create Account"}
           </Button>
         </form>
 
         <div className="mt-4 text-center">
           <p className="text-gray-600">
-            Already have an account?{' '}
+            Already have an account?{" "}
             <a href="/login" className="text-blue-600 hover:underline">
               Sign in
             </a>
